@@ -3,6 +3,7 @@ import styled, { css } from "styled-components"
 
 const Input = (props) => {
   const {
+    formId,
     id,
     type,
     placeholder,
@@ -14,29 +15,30 @@ const Input = (props) => {
 
   switch (type) {
     case "input":
-      return (
-        <S.TextInput
-          name={id}
-          placeholder={placeholder}
-          value={value}
-          onChange={handleChange}
-          required={required}
-          maxLength="200"
-        />
-      )
+    case "textarea": {
+      const multiline = type === "textarea"
+      const TextControl = multiline ? S.TextArea : S.TextInput
+      const maxLength = multiline ? 800 : 200
+      const countId = `${formId}-${id}-character-count`
 
-    case "textarea":
       return (
-        <S.TextArea
-          name={id}
-          placeholder={placeholder}
-          value={value}
-          onChange={handleChange}
-          required={required}
-          rows="5"
-          maxLength="800"
-        />
+        <>
+          <TextControl
+            name={id}
+            placeholder={placeholder}
+            value={value}
+            onChange={handleChange}
+            required={required}
+            rows={multiline ? 5 : undefined}
+            maxLength={maxLength}
+            aria-describedby={countId}
+          />
+          <S.CharacterCount id={countId}>
+            {value.length} / {maxLength}
+          </S.CharacterCount>
+        </>
       )
+    }
 
     case "checkbox":
       return (
@@ -129,6 +131,13 @@ S.TextInput = styled.input`
 S.TextArea = styled.textarea`
   ${inputStyles}
   resize: none;
+`
+
+S.CharacterCount = styled.small`
+  align-self: flex-end;
+  margin-top: 0.25rem;
+  color: #292929;
+  font-variant-numeric: tabular-nums;
 `
 
 S.Checkbox = styled.input`

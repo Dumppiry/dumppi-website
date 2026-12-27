@@ -78,6 +78,7 @@ const RegistrationForm = ({
             {field.required && " *"}
           </S.Label>
           <Input
+            formId={eventId}
             id={field.fieldId.current}
             fieldLabel={field.label}
             type={field.inputType}
